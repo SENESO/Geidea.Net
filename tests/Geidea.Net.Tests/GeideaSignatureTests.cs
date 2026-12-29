@@ -19,7 +19,7 @@ namespace Geidea.Net.Tests
             var signature = GeideaSignature.GenerateSessionSignature(
                 MerchantPublicKey, 100.00m, "EGP", "order-123", Timestamp, ApiPassword);
 
-            Assert.AreEqual("IwS1c/UyoYhziCrcEQUVRQJwgfdpS8RPiCDvUZ6kvPw=", signature);
+            Assert.That(signature, Is.EqualTo("IwS1c/UyoYhziCrcEQUVRQJwgfdpS8RPiCDvUZ6kvPw="));
         }
 
         [Test]
@@ -28,7 +28,7 @@ namespace Geidea.Net.Tests
             // 100 and 100.00 must produce the same signature — amounts are always F2.
             var a = GeideaSignature.GenerateSessionSignature(MerchantPublicKey, 100m, "EGP", "r", Timestamp, ApiPassword);
             var b = GeideaSignature.GenerateSessionSignature(MerchantPublicKey, 100.00m, "EGP", "r", Timestamp, ApiPassword);
-            Assert.AreEqual(a, b);
+            Assert.That(b, Is.EqualTo(a));
         }
 
         [Test]
@@ -38,7 +38,7 @@ namespace Geidea.Net.Tests
             var signature = GeideaSignature.GenerateRefundSignature(
                 Timestamp, MerchantPublicKey, 50.50m, OrderId, ApiPassword);
 
-            Assert.AreEqual("JdBm45UPf/TMyWmiujaC5tUFXV75xYVD5aC+JvMdZxc=", signature);
+            Assert.That(signature, Is.EqualTo("JdBm45UPf/TMyWmiujaC5tUFXV75xYVD5aC+JvMdZxc="));
         }
 
         [Test]
@@ -48,7 +48,7 @@ namespace Geidea.Net.Tests
             var signature = GeideaSignature.GenerateCallbackSignature(
                 MerchantPublicKey, 100.00m, "EGP", OrderId, "Success", "order-123", Timestamp, ApiPassword);
 
-            Assert.AreEqual("6U34L0Tu3n5GjB2WdUU2EFOVUL7s5Dx3U66Qyg/Cs7I=", signature);
+            Assert.That(signature, Is.EqualTo("6U34L0Tu3n5GjB2WdUU2EFOVUL7s5Dx3U66Qyg/Cs7I="));
         }
 
         [Test]
@@ -59,25 +59,25 @@ namespace Geidea.Net.Tests
             var refund = GeideaSignature.GenerateRefundSignature(Timestamp, MerchantPublicKey, 100m, OrderId, ApiPassword);
             var callback = GeideaSignature.GenerateCallbackSignature(MerchantPublicKey, 100m, "EGP", OrderId, "Success", "r", Timestamp, ApiPassword);
 
-            Assert.AreNotEqual(session, refund);
-            Assert.AreNotEqual(session, callback);
-            Assert.AreNotEqual(refund, callback);
+            Assert.That(refund, Is.Not.EqualTo(session));
+            Assert.That(callback, Is.Not.EqualTo(session));
+            Assert.That(callback, Is.Not.EqualTo(refund));
         }
 
         [Test]
         public void FormatAmount_AlwaysTwoDecimalsInvariant()
         {
-            Assert.AreEqual("100.00", GeideaSignature.FormatAmount(100m));
-            Assert.AreEqual("100.50", GeideaSignature.FormatAmount(100.5m));
-            Assert.AreEqual("0.01", GeideaSignature.FormatAmount(0.01m));
+            Assert.That(GeideaSignature.FormatAmount(100m), Is.EqualTo("100.00"));
+            Assert.That(GeideaSignature.FormatAmount(100.5m), Is.EqualTo("100.50"));
+            Assert.That(GeideaSignature.FormatAmount(0.01m), Is.EqualTo("0.01"));
         }
 
         [Test]
         public void GenerateTimestamp_ReturnsNonEmptyValue()
         {
             var ts = GeideaSignature.GenerateTimestamp();
-            Assert.IsNotNull(ts);
-            Assert.IsNotEmpty(ts);
+            Assert.That(ts, Is.Not.Null);
+            Assert.That(ts, Is.Not.Empty);
         }
     }
 }

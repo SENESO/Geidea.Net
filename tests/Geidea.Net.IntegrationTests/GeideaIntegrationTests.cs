@@ -65,9 +65,9 @@ namespace Geidea.Net.IntegrationTests
                 Language = "en"
             });
 
-            Assert.IsTrue(response.IsSuccess);
-            Assert.IsNotNull(response.Session);
-            Assert.IsNotEmpty(response.Session.Id);
+            Assert.That(response.IsSuccess, Is.True);
+            Assert.That(response.Session, Is.Not.Null);
+            Assert.That(response.Session.Id, Is.Not.Empty);
             TestContext.WriteLine("SessionId: " + response.Session.Id);
             TestContext.WriteLine("CheckoutUrl: " + _client.GetCheckoutUrl(response.Session.Id));
         }

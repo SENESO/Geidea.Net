@@ -1,3 +1,4 @@
+using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Geidea.Models;
@@ -57,20 +58,20 @@ namespace Geidea.Net.Tests
 
             var result = await client.CreateSessionAsync(SessionRequest());
 
-            Assert.AreEqual("0b02b503-fbf8-49dd-cdec-08dcdb056790", result.Session.Id);
-            Assert.AreEqual("Initiated", result.Session.Status);
-            Assert.IsTrue(result.IsSuccess);
+            Assert.That(result.Session.Id, Is.EqualTo("0b02b503-fbf8-49dd-cdec-08dcdb056790"));
+            Assert.That(result.Session.Status, Is.EqualTo("Initiated"));
+            Assert.That(result.IsSuccess, Is.True);
 
-            Assert.AreEqual(1, handler.Requests.Count);
+            Assert.That(handler.Requests.Count, Is.EqualTo(1));
             var req = handler.Requests[0];
-            Assert.AreEqual("POST", req.Method);
-            Assert.IsTrue(req.Url.EndsWith("/payment-intent/api/v2/direct/session"));
+            Assert.That(req.Method, Is.EqualTo("POST"));
+            Assert.That(req.Url.EndsWith("/payment-intent/api/v2/direct/session"), Is.True);
 
             // Basic auth: base64("merchantPublicKey:apiPassword")
-            Assert.IsTrue(req.Authorization.StartsWith("Basic "));
+            Assert.That(req.Authorization.StartsWith("Basic "), Is.True);
             var decoded = System.Text.Encoding.UTF8.GetString(
                 System.Convert.FromBase64String(req.Authorization.Substring("Basic ".Length)));
-            Assert.AreEqual("11111111-2222-3333-4444-555555555555:test-api-password", decoded);
+            Assert.That(decoded, Is.EqualTo("11111111-2222-3333-4444-555555555555:test-api-password"));
         }
 
         [Test]
@@ -82,10 +83,10 @@ namespace Geidea.Net.Tests
             await client.CreateSessionAsync(SessionRequest());
 
             var body = handler.Requests[0].Body;
-            Assert.IsTrue(body.Contains("\"signature\""));
+            Assert.That(body.Contains("\"signature\""), Is.True);
             // The signature must NOT be empty.
-            Assert.IsFalse(body.Contains("\"signature\":null"));
-            Assert.IsFalse(body.Contains("\"signature\":\"\""));
+            Assert.That(body.Contains("\"signature\":null"), Is.False);
+            Assert.That(body.Contains("\"signature\":\"\""), Is.False);
         }
 
         [Test]
@@ -99,9 +100,9 @@ namespace Geidea.Net.Tests
 
             await client.CreateSessionAsync(request);
 
-            Assert.IsNotNull(request.Timestamp);
-            Assert.IsNotEmpty(request.Signature);
-            Assert.IsTrue(handler.Requests[0].Body.Contains(request.Timestamp));
+            Assert.That(request.Timestamp, Is.Not.Null);
+            Assert.That(request.Signature, Is.Not.Empty);
+            Assert.That(handler.Requests[0].Body.Contains(request.Timestamp), Is.True);
         }
 
         [Test]
@@ -114,11 +115,11 @@ namespace Geidea.Net.Tests
             });
             var client = new GeideaClient(Options(), new HttpClient(handler));
 
-            var ex = Assert.ThrowsAsync<GeideaApiException>(async () =>
-                await client.CreateSessionAsync(SessionRequest()));
+            var ex = Assert.ThrowsAsync<GeideaApiException>((Func<Task>)(async () =>
+                await client.CreateSessionAsync(SessionRequest())));
 
-            Assert.AreEqual("101", ex.ResponseCode);
-            Assert.AreEqual("Invalid signature", ex.DetailedResponseMessage);
+            Assert.That(ex.ResponseCode, Is.EqualTo("101"));
+            Assert.That(ex.DetailedResponseMessage, Is.EqualTo("Invalid signature"));
         }
 
         [Test]
@@ -126,12 +127,12 @@ namespace Geidea.Net.Tests
         {
             var client = new GeideaClient(Options(), new HttpClient(new SequencedHandler(new string[0])));
 
-            Assert.ThrowsAsync<System.ArgumentException>(() =>
-                client.CreateSessionAsync(new CreateSessionRequest { Amount = 0, Currency = "EGP", CallbackUrl = "https://x.com" }));
-            Assert.ThrowsAsync<System.ArgumentException>(() =>
-                client.CreateSessionAsync(new CreateSessionRequest { Amount = 10, Currency = "", CallbackUrl = "https://x.com" }));
-            Assert.ThrowsAsync<System.ArgumentException>(() =>
-                client.CreateSessionAsync(new CreateSessionRequest { Amount = 10, Currency = "EGP", CallbackUrl = "" }));
+            Assert.ThrowsAsync<System.ArgumentException>((Func<Task>)(() =>
+                client.CreateSessionAsync(new CreateSessionRequest { Amount = 0, Currency = "EGP", CallbackUrl = "https://x.com" })));
+            Assert.ThrowsAsync<System.ArgumentException>((Func<Task>)(() =>
+                client.CreateSessionAsync(new CreateSessionRequest { Amount = 10, Currency = "", CallbackUrl = "https://x.com" })));
+            Assert.ThrowsAsync<System.ArgumentException>((Func<Task>)(() =>
+                client.CreateSessionAsync(new CreateSessionRequest { Amount = 10, Currency = "EGP", CallbackUrl = "" })));
         }
 
         [Test]
@@ -148,13 +149,13 @@ namespace Geidea.Net.Tests
 
             var result = await client.GetOrderAsync(orderId);
 
-            Assert.AreEqual(orderId, result.Order.OrderId);
-            Assert.AreEqual("Paid", result.Order.DetailedStatus);
-            Assert.AreEqual(123.21m, result.Order.Amount);
+            Assert.That(result.Order.OrderId, Is.EqualTo(orderId));
+            Assert.That(result.Order.DetailedStatus, Is.EqualTo("Paid"));
+            Assert.That(result.Order.Amount, Is.EqualTo(123.21m));
 
-            Assert.AreEqual(1, handler.Requests.Count);
-            Assert.AreEqual("GET", handler.Requests[0].Method);
-            Assert.IsTrue(handler.Requests[0].Url.EndsWith("/pgw/api/v1/direct/order/" + orderId));
+            Assert.That(handler.Requests.Count, Is.EqualTo(1));
+            Assert.That(handler.Requests[0].Method, Is.EqualTo("GET"));
+            Assert.That(handler.Requests[0].Url.EndsWith("/pgw/api/v1/direct/order/" + orderId), Is.True);
         }
 
         [Test]
@@ -176,12 +177,12 @@ namespace Geidea.Net.Tests
                 Timestamp = "2026-01-15T10:30:00Z"
             });
 
-            Assert.AreEqual("PartiallyRefunded", result.Order.DetailedStatus);
+            Assert.That(result.Order.DetailedStatus, Is.EqualTo("PartiallyRefunded"));
 
             var req = handler.Requests[0];
-            Assert.IsTrue(req.Url.EndsWith("/pgw/api/v2/direct/refund"));
-            Assert.IsTrue(req.Body.Contains("\"signature\""));
-            Assert.IsFalse(req.Body.Contains("\"signature\":null"));
+            Assert.That(req.Url.EndsWith("/pgw/api/v2/direct/refund"), Is.True);
+            Assert.That(req.Body.Contains("\"signature\""), Is.True);
+            Assert.That(req.Body.Contains("\"signature\":null"), Is.False);
         }
 
         [Test]
@@ -200,13 +201,13 @@ namespace Geidea.Net.Tests
             // Geidea reports a successful cancellation with responseCode "010" — must not throw.
             var result = await client.CancelOrderAsync(orderId, "CancelledByUser");
 
-            Assert.AreEqual(orderId, result.OrderId);
-            Assert.AreEqual("010", result.ResponseCode);
+            Assert.That(result.OrderId, Is.EqualTo(orderId));
+            Assert.That(result.ResponseCode, Is.EqualTo("010"));
 
             var req = handler.Requests[0];
-            Assert.AreEqual("POST", req.Method);
-            Assert.IsTrue(req.Url.EndsWith("/pgw/api/v1/direct/cancel"));
-            Assert.IsTrue(req.Body.Contains(orderId));
+            Assert.That(req.Method, Is.EqualTo("POST"));
+            Assert.That(req.Url.EndsWith("/pgw/api/v1/direct/cancel"), Is.True);
+            Assert.That(req.Body.Contains(orderId), Is.True);
         }
 
         [Test]
@@ -215,46 +216,40 @@ namespace Geidea.Net.Tests
             var sessionId = "0b02b503-fbf8-49dd-cdec-08dcdb056790";
 
             var egypt = new GeideaClient(Options(), new HttpClient(new SequencedHandler(new string[0])));
-            Assert.AreEqual(
-                "https://www.merchant.geidea.net/hpp/checkout/?" + sessionId,
-                egypt.GetCheckoutUrl(sessionId));
+            Assert.That(egypt.GetCheckoutUrl(sessionId), Is.EqualTo("https://www.merchant.geidea.net/hpp/checkout/?" + sessionId));
 
             var saudiOptions = Options();
             saudiOptions.Environment = GeideaEnvironment.Saudi;
             var saudi = new GeideaClient(saudiOptions, new HttpClient(new SequencedHandler(new string[0])));
-            Assert.AreEqual(
-                "https://www.ksamerchant.geidea.net/hpp/checkout/?" + sessionId,
-                saudi.GetCheckoutUrl(sessionId));
+            Assert.That(saudi.GetCheckoutUrl(sessionId), Is.EqualTo("https://www.ksamerchant.geidea.net/hpp/checkout/?" + sessionId));
 
             var uaeOptions = Options();
             uaeOptions.Environment = GeideaEnvironment.UAE;
             var uae = new GeideaClient(uaeOptions, new HttpClient(new SequencedHandler(new string[0])));
-            Assert.AreEqual(
-                "https://payments.geidea.ae/hpp/checkout/?" + sessionId,
-                uae.GetCheckoutUrl(sessionId));
+            Assert.That(uae.GetCheckoutUrl(sessionId), Is.EqualTo("https://payments.geidea.ae/hpp/checkout/?" + sessionId));
         }
 
         [Test]
         public void BaseUrl_ResolvesPerEnvironment()
         {
-            Assert.AreEqual("https://api.merchant.geidea.net", Options().BaseUrl);
+            Assert.That(Options().BaseUrl, Is.EqualTo("https://api.merchant.geidea.net"));
 
             var saudi = Options();
             saudi.Environment = GeideaEnvironment.Saudi;
-            Assert.AreEqual("https://api.ksamerchant.geidea.net", saudi.BaseUrl);
+            Assert.That(saudi.BaseUrl, Is.EqualTo("https://api.ksamerchant.geidea.net"));
 
             var uae = Options();
             uae.Environment = GeideaEnvironment.UAE;
-            Assert.AreEqual("https://api.geidea.ae", uae.BaseUrl);
+            Assert.That(uae.BaseUrl, Is.EqualTo("https://api.geidea.ae"));
         }
 
         [Test]
         public void Constructor_RejectsMissingCredentials()
         {
-            Assert.Throws<System.InvalidOperationException>(() =>
-                new GeideaClient(new GeideaClientOptions { ApiPassword = "x" }));
-            Assert.Throws<System.InvalidOperationException>(() =>
-                new GeideaClient(new GeideaClientOptions { MerchantPublicKey = "x" }));
+            Assert.Throws<System.InvalidOperationException>((Action)(() =>
+                new GeideaClient(new GeideaClientOptions { ApiPassword = "x" })));
+            Assert.Throws<System.InvalidOperationException>((Action)(() =>
+                new GeideaClient(new GeideaClientOptions { MerchantPublicKey = "x" })));
         }
     }
 }

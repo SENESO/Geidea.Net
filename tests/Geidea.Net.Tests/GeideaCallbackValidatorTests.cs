@@ -29,30 +29,30 @@ namespace Geidea.Net.Tests
         [Test]
         public void IsValidCallback_AcceptsGenuineCallback()
         {
-            Assert.IsTrue(GeideaCallbackValidator.IsValidCallback(
-                MerchantPublicKey, ApiPassword, ValidCallbackJson()));
+            Assert.That(GeideaCallbackValidator.IsValidCallback(
+                MerchantPublicKey, ApiPassword, ValidCallbackJson()), Is.True);
         }
 
         [Test]
         public void IsValidCallback_RejectsTamperedAmount()
         {
             var tampered = ValidCallbackJson().Replace(@"""amount"": 100.00", @"""amount"": 1.00");
-            Assert.IsFalse(GeideaCallbackValidator.IsValidCallback(
-                MerchantPublicKey, ApiPassword, tampered));
+            Assert.That(GeideaCallbackValidator.IsValidCallback(
+                MerchantPublicKey, ApiPassword, tampered), Is.False);
         }
 
         [Test]
         public void IsValidCallback_RejectsWrongPassword()
         {
-            Assert.IsFalse(GeideaCallbackValidator.IsValidCallback(
-                MerchantPublicKey, "wrong-password", ValidCallbackJson()));
+            Assert.That(GeideaCallbackValidator.IsValidCallback(
+                MerchantPublicKey, "wrong-password", ValidCallbackJson()), Is.False);
         }
 
         [Test]
         public void IsValidCallback_RejectsMalformedJson()
         {
-            Assert.IsFalse(GeideaCallbackValidator.IsValidCallback(
-                MerchantPublicKey, ApiPassword, "{not json"));
+            Assert.That(GeideaCallbackValidator.IsValidCallback(
+                MerchantPublicKey, ApiPassword, "{not json"), Is.False);
         }
 
         [Test]
@@ -60,30 +60,30 @@ namespace Geidea.Net.Tests
         {
             var noSig = ValidCallbackJson().Replace(
                 @"""signature"": ""6U34L0Tu3n5GjB2WdUU2EFOVUL7s5Dx3U66Qyg/Cs7I="",", "");
-            Assert.IsFalse(GeideaCallbackValidator.IsValidCallback(
-                MerchantPublicKey, ApiPassword, noSig));
+            Assert.That(GeideaCallbackValidator.IsValidCallback(
+                MerchantPublicKey, ApiPassword, noSig), Is.False);
         }
 
         [Test]
         public void IsValidCallback_RejectsNullInputs()
         {
-            Assert.IsFalse(GeideaCallbackValidator.IsValidCallback(null, ApiPassword, ValidCallbackJson()));
-            Assert.IsFalse(GeideaCallbackValidator.IsValidCallback(MerchantPublicKey, null, ValidCallbackJson()));
-            Assert.IsFalse(GeideaCallbackValidator.IsValidCallback(MerchantPublicKey, ApiPassword, (string)null));
-            Assert.IsFalse(GeideaCallbackValidator.IsValidCallback(
-                MerchantPublicKey, ApiPassword, (GeideaCallback)null));
+            Assert.That(GeideaCallbackValidator.IsValidCallback(null, ApiPassword, ValidCallbackJson()), Is.False);
+            Assert.That(GeideaCallbackValidator.IsValidCallback(MerchantPublicKey, null, ValidCallbackJson()), Is.False);
+            Assert.That(GeideaCallbackValidator.IsValidCallback(MerchantPublicKey, ApiPassword, (string)null), Is.False);
+            Assert.That(GeideaCallbackValidator.IsValidCallback(
+                MerchantPublicKey, ApiPassword, (GeideaCallback)null), Is.False);
         }
 
         [Test]
         public void IsValidCallback_WorksWithDeserializedObject()
         {
             var callback = JsonSerializer.Deserialize<GeideaCallback>(ValidCallbackJson());
-            Assert.IsNotNull(callback);
-            Assert.IsTrue(callback.IsSuccess);
-            Assert.AreEqual("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", callback.OrderId);
+            Assert.That(callback, Is.Not.Null);
+            Assert.That(callback.IsSuccess, Is.True);
+            Assert.That(callback.OrderId, Is.EqualTo("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"));
 
-            Assert.IsTrue(GeideaCallbackValidator.IsValidCallback(
-                MerchantPublicKey, ApiPassword, callback));
+            Assert.That(GeideaCallbackValidator.IsValidCallback(
+                MerchantPublicKey, ApiPassword, callback), Is.True);
         }
     }
 }
